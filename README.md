@@ -1,7 +1,7 @@
 # Nataly
 
-[![PyPI version](https://badge.fury.io/py/nataly.svg)](https://pypi.org/project/nataly/)
-[![Build Status](https://github.com/gokerDEV/nataly/actions/workflows/python-app.yml/badge.svg)](https://github.com/gokerDEV/nataly/actions)
+[![PyPI version](https://img.shields.io/pypi/v/nataly.svg)](https://pypi.org/project/nataly/)
+[![Build Status](https://github.com/gokerDEV/nataly/actions/workflows/python-app.yml/badge.svg?branch=main)](https://github.com/gokerDEV/nataly/actions/workflows/python-app.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 
