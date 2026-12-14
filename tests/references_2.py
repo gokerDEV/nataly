@@ -1,6 +1,6 @@
 # Jane Doe - astro.com reference
 # born on Fr., 28 March 1997
-# in Üsküdar, TUR, 29e01, 41n01
+# in Uskudar, TUR, 29e01, 41n01
 # Time 4:00 p.m.
 # Univ.Time 16:00
 

@@ -67,7 +67,7 @@ def print_cross_reference_table(transit_chart, natal_chart):
 
 def main():
     # User info
-    name = "Joe Doe"
+    name = "Jon Doe"
     dob = '1990-02-27 09:15'
     tz_offset = '+02:00'
     latitude = 38.4167

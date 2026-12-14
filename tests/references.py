@@ -11,7 +11,6 @@ BIRTH_LOCATION = (27.09, 38.25)
 BIRTH_LOCATION_DETAILED = (27.150, 38.4167)
 
 # Planet data: Planet, Sign, Longitude, House, Speed, Latitude, Declination
-# 'sign' anahtarı, testlerin doğru çalışması için eklenmiştir.
 PLANETS = {
     "Sun": {
         "sign": "Pisces",
@@ -135,7 +134,7 @@ HOUSES = {
     12: {"sign": "Pisces", "longitude": "19°47'58\"", "declination": "4°2'24\"S"},
 }
 
-# Element and modality distributions (Bu bölüm 'sign' verisini çıkarmak için kullanıldı)
+# Element and modality distributions (14 standard Astrodienst bodies)
 DISTRIBUTIONS = {
     "Fire": {"Cardinal": ["Moon"], "Fixed": [], "Mutable": []},
     "Earth": {

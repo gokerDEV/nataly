@@ -10,10 +10,10 @@ def main() -> None:
 
     birth_dt_utc = to_utc("1990-02-27 09:15", "+02:00")
     chart = NatalChart(
-        person_name="Joe Doe",
+        person_name="Jon Doe",
         dt_utc=birth_dt_utc,
-        lat=38.4192,
-        lon=27.1287,
+        lat=38.4167,
+        lon=27.15,
         orb_config=create_orb_config("Default"),
     )
 

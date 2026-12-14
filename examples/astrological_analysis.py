@@ -409,12 +409,12 @@ class AstrologicalAnalyzer:
 
 def main():
     """Main function demonstrating the astrological analyzer."""
-    # Example birth data (Joe Doe from references.py)
-    name = "Joe Doe"
+    # Example birth data (Jon Doe from references.py)
+    name = "Jon Doe"
     birth_date = "1990-02-27"
     birth_time = "09:15"  # Local time
-    latitude = 38.25  # Izmir, Turkey
-    longitude = 27.09
+    latitude = 38.4167  # Izmir, Turkey
+    longitude = 27.15
     timezone = "+02:00"
     
     # Initialize analyzer

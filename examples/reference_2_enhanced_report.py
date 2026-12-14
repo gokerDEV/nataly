@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Enhanced Natal Chart Report for Reference 2
-Jane Doe - March 28, 1997, 4:00 PM UTC, Üsküdar, İstanbul, Turkey
+Jane Doe - March 28, 1997, 4:00 PM UTC, Uskudar, Istanbul, Turkey
 Shows both relative and absolute longitude, plus declination data
 """
 
@@ -98,16 +98,16 @@ def main():
     """Generate enhanced natal chart report for Reference 2."""
     
     # Birth data for Reference 2
-    name = "Joe Doe"
-    dob = '1997-03-28 18:00'
-    tz_offset = '+02:00'
-    latitude, longitude = 41.0529, 29.0661  # Üsküdar, İstanbul, Turkey
-    
+    name = "Jane Doe"
+    dob = "1997-03-28 16:00"
+    tz_offset = "Z"
+    latitude, longitude = 41.0 + 1.0 / 60.0, 29.0 + 1.0 / 60.0  # Uskudar, Istanbul, Turkey
+
     print("🔮 ENHANCED NATAL CHART REPORT - REFERENCE 2 🔮")
     print("=" * 80)
     print(f"Person: {name}")
-    print(f"Birth: {dob} {tz_offset}")
-    print(f"Location: Üsküdar, İstanbul, Turkey ({latitude}°N, {longitude}°E)")
+    print(f"Birth: {dob} UTC")
+    print(f"Location: Uskudar, Istanbul, Turkey ({latitude:.4f}°N, {longitude:.4f}°E)")
     print("=" * 80)
     
     try:

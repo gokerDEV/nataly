@@ -17,10 +17,10 @@ def example_default_bundled_config() -> None:
     print(f"Bundled ephemeris path: {current_path}")
     birth_dt = to_utc("1990-02-27 09:15", "+02:00")
     chart = NatalChart(
-        person_name="Joe Doe",
+        person_name="Jon Doe",
         dt_utc=birth_dt,
-        lat=38.4192,
-        lon=27.1287,
+        lat=38.4167,
+        lon=27.15,
     )
     print(f"Chart created with {len(chart.get_asteroids())} asteroids.\n")
 
@@ -35,10 +35,10 @@ def example_custom_orb_config() -> None:
     )
     birth_dt = to_utc("1990-02-27 09:15", "+02:00")
     chart = NatalChart(
-        person_name="Joe Doe",
+        person_name="Jon Doe",
         dt_utc=birth_dt,
-        lat=38.4192,
-        lon=27.1287,
+        lat=38.4167,
+        lon=27.15,
         orb_config=orb_config,
     )
     print(f"Chart created with custom OrbConfig ({len(chart.aspects)} aspects).\n")
