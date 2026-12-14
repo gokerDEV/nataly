@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Enhanced Natal Chart Report for Reference 2
-Joe Doe - March 28, 1997, 6:00 PM, Üsküdar, İstanbul, Turkey
+Jane Doe - March 28, 1997, 4:00 PM UTC, Üsküdar, İstanbul, Turkey
 Shows both relative and absolute longitude, plus declination data
 """
 

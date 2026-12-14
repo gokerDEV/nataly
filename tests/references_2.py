@@ -1,18 +1,17 @@
-# Joe Doe - astro.com reference
-# born on Tu., 28 March 1997
-# in Üsküdar, İstanbul, TUR, 29e01, 41n01
-# Time 18:00 p.m.
+# Jane Doe - astro.com reference
+# born on Fr., 28 March 1997
+# in Üsküdar, TUR, 29e01, 41n01
+# Time 4:00 p.m.
 # Univ.Time 16:00
 
 from datetime import datetime
 
-BIRTH_DATE = datetime(1997, 3, 28, 16, 00)
+BIRTH_DATE = datetime(1997, 3, 28, 16, 0)
 BIRTH_LOCATION = (29.01, 41.01)
 # 29e01, 41n01 in decimal degrees (matching astro.com header)
 BIRTH_LOCATION_DETAILED = (29.0 + 1.0 / 60.0, 41.0 + 1.0 / 60.0)
 
 # Planet data: Planet, Sign, Longitude, House, Speed, Latitude, Declination
-# 'sign' anahtarı, testlerin doğru çalışması için eklenmiştir.
 PLANETS = {
     "Sun": {
         "sign": "Aries",
@@ -134,4 +133,89 @@ HOUSES = {
     10: {"sign": "Cancer", "longitude": "4°42'9\"", "declination": "23°21'13\"N"},
     11: {"sign": "Leo", "longitude": "8°14'36\"", "declination": "18°12'11\"N"},
     12: {"sign": "Virgo", "longitude": "8°24'58\"", "declination": "8°24'49\"N"},
+}
+
+# Element and modality distributions (14 standard Astrodienst bodies)
+DISTRIBUTIONS = {
+    "Fire": {
+        "Cardinal": ["Sun", "Mercury", "Venus", "Saturn"],
+        "Fixed": [],
+        "Mutable": ["Pluto"],
+    },
+    "Earth": {
+        "Cardinal": ["Neptune"],
+        "Fixed": [],
+        "Mutable": ["Mars", "True Node"],
+    },
+    "Air": {
+        "Cardinal": ["AC"],
+        "Fixed": ["Jupiter", "Uranus"],
+        "Mutable": [],
+    },
+    "Water": {
+        "Cardinal": ["MC"],
+        "Fixed": ["Moon", "Chiron"],
+        "Mutable": [],
+    },
+}
+
+# Aspects data: (Body1, Body2): {"type": ..., "orb": ...}
+ASPECTS = {
+    # Sun aspects
+    ("Moon", "Sun"): {"type": "Trine", "orb": "8°54a"},
+    ("Venus", "Sun"): {"type": "Conjunction", "orb": "1°15a"},
+    ("Saturn", "Sun"): {"type": "Conjunction", "orb": "1°57a"},
+    ("Uranus", "Sun"): {"type": "Sextile", "orb": "0°11s"},
+    ("Pluto", "Sun"): {"type": "Trine", "orb": "2°31s"},
+    ("AC", "Sun"): {"type": "Opposition", "orb": "-3°57a"},
+    ("MC", "Sun"): {"type": "Square", "orb": "-3°19a"},
+    # Moon aspects
+    ("Mercury", "Moon"): {"type": "Biquintile", "orb": "0°50a"},
+    ("Venus", "Moon"): {"type": "Trine", "orb": "7°39a"},
+    ("Neptune", "Moon"): {"type": "Sextile", "orb": "0°32a"},
+    ("Pluto", "Moon"): {"type": "Conjunction", "orb": "6°23a"},
+    ("True Node", "Moon"): {"type": "Sextile", "orb": "0°24s"},
+    ("Chiron", "Moon"): {"type": "Semisextile", "orb": "-1°23a"},
+    ("AC", "Moon"): {"type": "Sextile", "orb": "-4°57s"},
+    ("MC", "Moon"): {"type": "Biquintile", "orb": "0°24a"},
+    # Mercury aspects
+    ("Mars", "Mercury"): {"type": "Quincunx", "orb": "-1°29s"},
+    ("Neptune", "Mercury"): {"type": "Square", "orb": "-5°42a"},
+    ("Chiron", "Mercury"): {"type": "Opposition", "orb": "-6°34a"},
+    ("MC", "Mercury"): {"type": "Quintile", "orb": "-1°14a"},
+    # Venus aspects
+    ("Saturn", "Venus"): {"type": "Conjunction", "orb": "3°12a"},
+    ("Uranus", "Venus"): {"type": "Sextile", "orb": "-1°04a"},
+    ("Pluto", "Venus"): {"type": "Trine", "orb": "1°16s"},
+    ("AC", "Venus"): {"type": "Opposition", "orb": "-2°43a"},
+    ("MC", "Venus"): {"type": "Square", "orb": "-2°04a"},
+    # Mars aspects
+    ("Uranus", "Mars"): {"type": "Sesquiquadrate", "orb": "0°23s"},
+    ("Neptune", "Mars"): {"type": "Trine", "orb": "7°11s"},
+    ("Pluto", "Mars"): {"type": "Quintile", "orb": "1°02s"},
+    # Jupiter aspects
+    ("Saturn", "Jupiter"): {"type": "Sextile", "orb": "-4°26s"},
+    ("Uranus", "Jupiter"): {"type": "Conjunction", "orb": "6°34s"},
+    ("True Node", "Jupiter"): {"type": "Sesquiquadrate", "orb": "0°42s"},
+    # Saturn aspects
+    ("Uranus", "Saturn"): {"type": "Sextile", "orb": "2°08s"},
+    ("Neptune", "Saturn"): {"type": "Quintile", "orb": "-1°40a"},
+    ("Pluto", "Saturn"): {"type": "Trine", "orb": "4°29s"},
+    ("AC", "Saturn"): {"type": "Opposition", "orb": "-5°55a"},
+    ("MC", "Saturn"): {"type": "Square", "orb": "-5°16a"},
+    # Uranus aspects
+    ("Neptune", "Uranus"): {"type": "Conjunction", "orb": "8°12s"},
+    ("Pluto", "Uranus"): {"type": "Sextile", "orb": "2°21s"},
+    ("Chiron", "Uranus"): {"type": "Square", "orb": "7°20s"},
+    ("AC", "Uranus"): {"type": "Trine", "orb": "3°47a"},
+    # Neptune aspects
+    ("Pluto", "Neptune"): {"type": "Sextile", "orb": "-5°51a"},
+    ("True Node", "Neptune"): {"type": "Trine", "orb": "0°56s"},
+    ("Chiron", "Neptune"): {"type": "Square", "orb": "-0°52a"},
+    ("AC", "Neptune"): {"type": "Trine", "orb": "-4°25s"},
+    # Pluto aspects
+    ("AC", "Pluto"): {"type": "Sextile", "orb": "1°26a"},
+    ("MC", "Pluto"): {"type": "Quincunx", "orb": "0°47a"},
+    # Chiron aspects
+    ("MC", "Chiron"): {"type": "Trine", "orb": "-4°12s"},
 }

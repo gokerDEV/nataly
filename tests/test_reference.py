@@ -13,7 +13,7 @@ def reference_chart_1() -> NatalChart:
     birth_dt_utc = to_utc("1990-02-27 09:15", "+02:00")
     lon, lat = BIRTH_LOCATION_DETAILED
     return NatalChart(
-        person_name="Joe Doe",
+        person_name="Jon Doe",
         dt_utc=birth_dt_utc,
         lat=lat,
         lon=lon,
@@ -91,7 +91,7 @@ def test_reference_1_aspects(reference_chart_1: NatalChart) -> None:
         ref_orb_clean = ref_orb_str.replace("s", "").replace("a", "")
         ref_orb_val = parse_dms_to_decimal(ref_orb_clean)
         assert (
-            abs(ref_orb_val - lib_aspect.orb) < 0.02
+            abs(ref_orb_val - lib_aspect.orb) <= 0.5 / 60.0 + 1e-6
         ), f"Orb mismatch for {body1}-{body2}: {lib_aspect.orb} vs {ref_orb_val}"
 
 

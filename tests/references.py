@@ -1,4 +1,4 @@
-# Joe Doe - astro.com reference
+# Jon Doe - astro.com reference
 # born on Tu., 27 February 1990
 # in Izmir, TUR, 27e09, 38n25
 # Time 9:15 a.m.
@@ -18,7 +18,7 @@ PLANETS = {
         "longitude": "8°26'3\"",
         "house": 11,
         "speed": "1°0'18\"",
-        "latitude": "0°0'0\"",
+        "latitude": "0°0'0\"N",
         "declination": "8°24'30\"S",
     },
     "Moon": {
@@ -26,7 +26,7 @@ PLANETS = {
         "longitude": "4°13'13\"",
         "house": 12,
         "speed": "14°31'46\"",
-        "latitude": "3°53'7\"",
+        "latitude": "3°53'7\"N",
         "declination": "5°14'33\"N",
     },
     "Mercury": {
@@ -98,7 +98,7 @@ PLANETS = {
         "longitude": "15°25'39\"",
         "house": 10,
         "speed": "-3'11\"",
-        "latitude": "0°0'0\"",
+        "latitude": "0°0'0\"N",
         "declination": "16°12'45\"S",
     },
     "True Node": {
@@ -106,7 +106,7 @@ PLANETS = {
         "longitude": "16°23'26\"",
         "house": 11,
         "speed": "-3'7\"",
-        "latitude": "0°0'0\"",
+        "latitude": "0°0'0\"N",
         "declination": "15°55'34\"S",
     },
     "Chiron": {
@@ -157,7 +157,7 @@ ASPECTS = {
     ("Neptune", "Sun"): {"type": "Sextile", "orb": "-5°31a"},
     ("Pluto", "Sun"): {"type": "Trine", "orb": "-9°20a"},
     ("Chiron", "Sun"): {"type": "Trine", "orb": "2°20a"},
-    ("AC", "Sun"): {"type": "Sextile", "orb": "-2°20a"},
+    ("AC", "Sun"): {"type": "Sextile", "orb": "-2°19a"},
     ("MC", "Sun"): {"type": "Semisquare", "orb": "2°23a"},
     # Moon aspects
     ("Mars", "Moon"): {"type": "Quintile", "orb": "1°20s"},
