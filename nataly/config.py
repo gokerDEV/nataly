@@ -1,105 +1,121 @@
-# nataly/config.py
-# Configuration management for the nataly astrology library.
+# Copyright (C) 2025-2026 Göker <goker@goker.dev>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This file is part of Nataly and is licensed under the GNU Affero General
+# Public License v3.0 or later. See the LICENSE file for details.
 
+"""Configuration management for ephemeris paths and orb presets."""
+
+import copy
+import logging
 import os
-from typing import Optional
 from pathlib import Path
-from .constants import ORB_CONFIGS, ASTROLOGICAL_BODY_GROUPS, ANGLES_SYMBOLS, SIGNS
+from typing import Dict, Optional, Union
+
+from .constants import ORB_CONFIGS
+from .models import OrbConfig
+
+logger = logging.getLogger(__name__)
+
+REQUIRED_EPHE_FILES = (
+    "seas_18.se1",
+    "sepl_18.se1",
+    "semo_18.se1",
+    "seplm18.se1",
+    "semom18.se1",
+)
+
+OrbConfigMap = Dict[str, Dict[str, float]]
+
 
 class NatalyConfig:
-    """Configuration class for nataly library settings."""
-    
-    def __init__(self, ephe_path: Optional[str] = None):
-        """
-        Initialize nataly configuration.
-        
-        Args:
-            ephe_path: Path to ephemeris files directory. If None, uses default.
-        """
-        self._ephe_path = ephe_path or self._get_default_ephe_path()
-    
+    """Configuration holder for Nataly library settings."""
+
+    def __init__(self, ephe_path: Optional[str] = None) -> None:
+        self._ephe_path: str = ephe_path or self._get_default_ephe_path()
+
     @property
     def ephe_path(self) -> str:
-        """Get the ephemeris files path."""
-        return self._ephe_path
-    
-    @ephe_path.setter
-    def ephe_path(self, path: str):
-        """Set the ephemeris files path."""
-        self._ephe_path = path
-    
-    def _get_default_ephe_path(self) -> str:
-        """Get the default ephemeris files path."""
-        # Get the directory where this config.py file is located
-        current_dir = Path(__file__).parent
-        default_path = str(current_dir / "ephe")
-        return default_path
-    
-    def validate_ephe_path(self) -> bool:
-        """Validate that the ephemeris path exists and contains required files."""
-        if not os.path.exists(self._ephe_path):
-            return False
-        
-        # Check for at least one ephemeris file
-        required_files = [
-            "seas_18.se1",  # Saturn ephemeris
-            "sepl_18.se1",  # Pluto ephemeris
-            "semo_18.se1",  # Moon ephemeris
-            "seplm18.se1",  # Pluto-Moon ephemeris
-            "semom18.se1",  # Moon-Moon ephemeris
-        ]
-        
-        existing_files = os.listdir(self._ephe_path)
-        return any(file in existing_files for file in required_files)
-    
-    def get_ephe_path(self) -> str:
-        """Get the ephemeris path, with validation."""
-        if not self.validate_ephe_path():
-            print(f"⚠️  WARNING: Ephemeris files not found in '{self._ephe_path}' directory!")
-            print("📥 To download ephemeris files:")
-            print("   1. Go to https://www.astro.com/swisseph/swedownload_j.htm")
-            print("   2. Download ephemeris files from 'Swiss Ephemeris Files' section")
-            print("   3. Place the downloaded files in your ephemeris directory")
-            print("   4. Required ephemeris files:")
-            for file in ["seas_18.se1", "sepl_18.se1", "semo_18.se1", "seplm18.se1", "semom18.se1"]:
-                print(f"      - '{file}'")
-            print("   5. Using default Moshier ephemeris for now (less accurate)")
-            print()
-        
+        """Return the configured ephemeris files directory."""
         return self._ephe_path
 
-# Global configuration instance
+    @ephe_path.setter
+    def ephe_path(self, path: str) -> None:
+        """Set the ephemeris files directory."""
+        self._ephe_path = path
+
+    def _get_default_ephe_path(self) -> str:
+        """Return the bundled package ephemeris directory."""
+        current_dir = Path(__file__).resolve().parent
+        return str(current_dir / "ephe")
+
+    def validate_ephe_path(self) -> bool:
+        """Return True if the ephemeris directory exists and contains .se1 files."""
+        if not os.path.isdir(self._ephe_path):
+            return False
+        existing_files = set(os.listdir(self._ephe_path))
+        return any(file in existing_files for file in REQUIRED_EPHE_FILES)
+
+    def get_ephe_path(self) -> str:
+        """Return the ephemeris directory path, logging a warning if files are missing."""
+        if not self.validate_ephe_path():
+            logger.warning(
+                "Ephemeris files not found in '%s'. Falling back to Moshier ephemeris "
+                "(asteroids may be unavailable).",
+                self._ephe_path,
+            )
+        return self._ephe_path
+
+
 _default_config = NatalyConfig()
 
+
 def get_config() -> NatalyConfig:
-    """Get the global configuration instance."""
+    """Return the global configuration instance."""
     return _default_config
 
-def set_ephe_path(path: str):
-    """Set the global ephemeris path."""
+
+def set_ephe_path(path: str) -> None:
+    """Set the global ephemeris directory path."""
     _default_config.ephe_path = path
 
+
 def get_ephe_path() -> str:
-    """Get the global ephemeris path."""
+    """Return the global ephemeris directory path."""
     return _default_config.get_ephe_path()
 
+
 def create_config(ephe_path: Optional[str] = None) -> NatalyConfig:
-    """Create a new configuration instance."""
-    return NatalyConfig(ephe_path) 
+    """Create a new standalone NatalyConfig instance."""
+    return NatalyConfig(ephe_path)
 
-def create_orb_config(system: str = 'Default', custom_orbs: dict = None):
-    """Creates an orb configuration dictionary from a predefined system or a custom dictionary."""
-    if custom_orbs:
-        # In a real application, validate the custom_orbs structure here.
-        return custom_orbs
+
+def create_orb_config(
+    system: str = "Default",
+    custom_orbs: Optional[Union[OrbConfig, OrbConfigMap]] = None,
+) -> OrbConfigMap:
+    """Create an orb configuration dictionary from a preset name or custom orbs."""
+    if custom_orbs is not None:
+        if isinstance(custom_orbs, OrbConfig):
+            return custom_orbs.to_dict()
+        return OrbConfig.from_dict(custom_orbs).to_dict()
     if system not in ORB_CONFIGS:
-        system = 'Default'  # Fallback to the default system.
-    return ORB_CONFIGS[system]
+        system = "Default"
+    return copy.deepcopy(ORB_CONFIGS[system])
 
-def set_default_orb_config(config):
-    """Set the default orb configuration to be used globally."""
+
+DEFAULT_ORB_CONFIG: OrbConfigMap = create_orb_config("Default")
+
+
+def set_default_orb_config(config: Union[OrbConfig, OrbConfigMap]) -> None:
+    """Set the global default orb configuration."""
     global DEFAULT_ORB_CONFIG
-    DEFAULT_ORB_CONFIG = config
+    if isinstance(config, OrbConfig):
+        DEFAULT_ORB_CONFIG = config.to_dict()
+    else:
+        DEFAULT_ORB_CONFIG = OrbConfig.from_dict(config).to_dict()
 
-# Initialize a default orb configuration on startup.
-DEFAULT_ORB_CONFIG = create_orb_config('Default') 
+
+def get_default_orb_config() -> OrbConfigMap:
+    """Return a copy of the global default orb configuration."""
+    return copy.deepcopy(DEFAULT_ORB_CONFIG)

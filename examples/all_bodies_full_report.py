@@ -1,20 +1,6 @@
 import datetime
-import os
 from nataly import NatalChart, to_utc
 
-# === USER MUST SET THIS ===
-# Path to directory containing Swiss Ephemeris .se1 files (e.g. seas_18.se1, sepl_18.se1, ...)
-ephe_path = "/Users/goker/codes/nataly/ephe"  # <-- SET THIS TO YOUR EPHEMERIS DIRECTORY
-
-# Check ephemeris directory and files
-required_files = [
-    "seas_18.se1", "sepl_18.se1", "semo_18.se1", "seplm18.se1", "semom18.se1"
-]
-if not os.path.isdir(ephe_path):
-    raise RuntimeError(f"Ephemeris directory not found: {ephe_path}")
-missing = [f for f in required_files if not os.path.isfile(os.path.join(ephe_path, f))]
-if missing:
-    raise RuntimeError(f"Missing ephemeris files in {ephe_path}: {missing}\nPlease download from https://www.astro.com/ftp/swisseph/ephe/")
 
 def print_bodies_table(chart, title):
     print(f"\n=== {title} ===")
@@ -93,7 +79,6 @@ def main():
         dt_utc=natal_dt_utc,
         lat=latitude,
         lon=longitude,
-        ephe_path=ephe_path
     )
     # Transit chart (now, same location and offset)
     now_local = datetime.datetime.now()
@@ -104,7 +89,6 @@ def main():
         dt_utc=transit_dt_utc,
         lat=latitude,
         lon=longitude,
-        ephe_path=ephe_path
     )
     # Print all tables for natal
     print_bodies_table(natal_chart, "NATAL BODIES (ALL)")

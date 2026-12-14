@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.8", "3.9", "3.10", "3.11"]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python ${{ matrix.python-version }}
@@ -23,15 +23,19 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install .[dev]
-      - name: Install build tool
-        run: python -m pip install --upgrade build
+          pip install ".[dev]"
+      - name: Check formatting, lint, and types
+        run: |
+          black --check nataly/ tests/
+          flake8 nataly/ tests/ --max-line-length=100 --extend-ignore=E203
+          mypy nataly/
       - name: Run tests
         run: |
           pytest
-      - name: Build package
+      - name: Build and verify package
         run: |
           python -m build
+          twine check dist/*
 
   publish:
     needs: build
@@ -42,16 +46,15 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.12"
       - name: Install build tools
         run: |
           python -m pip install --upgrade pip
           pip install build twine
-      - name: Install build tool
-        run: python -m pip install --upgrade build
-      - name: Build package
+      - name: Build and check package
         run: |
           python -m build
+          twine check dist/*
       - name: Publish to PyPI
         env:
           TWINE_USERNAME: __token__

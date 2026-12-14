@@ -1,176 +1,109 @@
-#!/usr/bin/env python3
-"""
-Test script to compare nataly library output with reference data.
-This version provides a simple, direct comparison for type, orb, and applying status.
-"""
+"""Pytest reference validation suite against astro.com reference chart 1 (Izmir, 1990)."""
 
-import datetime
-import sys
-import os
-from typing import Dict, Any
-
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+import pytest
 
 from nataly import NatalChart, to_utc
-from nataly.models import parse_longitude_to_decimal, parse_dms_to_decimal
-from nataly.constants import ASTROLOGICAL_BODY_GROUPS, ANGLES_SYMBOLS, SIGNS
-from .references import PLANETS, HOUSES, ASPECTS, BIRTH_DATE, BIRTH_LOCATION_DETAILED
-
-# === USER MUST SET THIS ===
-# Path to directory containing Swiss Ephemeris .se1 files (e.g. seas_18.se1, sepl_18.se1, ...)
-ephe_path = "./ephe"
-
-# Check ephemeris directory and files
-required_files = [
-    "seas_18.se1", "sepl_18.se1", "semo_18.se1", "seplm18.se1", "semom18.se1"
-]
-if not os.path.isdir(ephe_path):
-    raise RuntimeError(f"Ephemeris directory not found: {ephe_path}")
-missing = [f for f in required_files if not os.path.isfile(os.path.join(ephe_path, f))]
-if missing:
-    raise RuntimeError(f"Missing ephemeris files in {ephe_path}: {missing}\nPlease download from https://www.astro.com/ftp/swisseph/ephe/")
+from nataly.models import parse_dms_to_decimal, parse_longitude_to_decimal
+from .references import ASPECTS, BIRTH_LOCATION_DETAILED, DISTRIBUTIONS, HOUSES, PLANETS
 
 
-def compare_planetary_positions(chart: NatalChart) -> bool:
-    print("=" * 80)
-    print("PLANETARY POSITIONS COMPARISON")
-    print("=" * 80)
-    print(f"{'Planet':<12} {'Reference Pos.':<18} {'Library Pos.':<18} {'Diff':<10} {'House':<8} {'Status'}")
-    print("-" * 80)
-    all_ok = True
+@pytest.fixture(scope="module")
+def reference_chart_1() -> NatalChart:
+    """Build the NatalChart corresponding to tests/references.py."""
+    birth_dt_utc = to_utc("1990-02-27 09:15", "+02:00")
+    lon, lat = BIRTH_LOCATION_DETAILED
+    return NatalChart(
+        person_name="Joe Doe",
+        dt_utc=birth_dt_utc,
+        lat=lat,
+        lon=lon,
+    )
+
+
+def test_reference_1_planetary_positions(reference_chart_1: NatalChart) -> None:
+    """Verify longitudes, signs, houses, speeds, latitudes, and declinations against reference 1."""
     for planet_name, ref_data in PLANETS.items():
-        if planet_name in chart.bodies_dict:
-            lib_body = chart.bodies_dict[planet_name]
-            ref_longitude = parse_longitude_to_decimal(ref_data['longitude'], ref_data.get('sign'))
-            diff = abs(lib_body.longitude - ref_longitude)
-            diff = min(diff, 360 - diff)
-            ref_dms = f"{ref_data.get('sign', ''):<9} {ref_data['longitude']}"
-            lib_dms = f"{lib_body.sign.name:<9} {lib_body.dms}"
-            status = "✅" if diff < 0.02 and ref_data['house'] == lib_body.house else "❌"
-            if status == "❌": all_ok = False
-            diff_str = f"{diff:.2f}°"
-            print(f"{planet_name:<12} {ref_dms:<18} {lib_dms:<18} {diff_str:<10} {lib_body.house:<8} {status}")
-        else:
-            all_ok = False
-            print(f"{planet_name:<12} {'IN REFERENCE':<18} {'NOT IN LIBRARY':<18} {'N/A':<10} {'N/A':<8} ❌")
-    print("-" * 80)
-    print(f"Result: {'✅ Planetary positions are correct.' if all_ok else '❌ Errors in planetary positions.'}")
-    return all_ok
+        assert planet_name in reference_chart_1.bodies_dict, f"Missing body: {planet_name}"
+        lib_body = reference_chart_1.bodies_dict[planet_name]
 
-def compare_houses(chart: NatalChart) -> bool:
-    print("\n" + "=" * 80)
-    print("HOUSE CUSPS COMPARISON")
-    print("=" * 80)
-    print(f"{'House':<6} {'Reference Pos.':<18} {'Library Pos.':<18} {'Diff':<10} {'Status'}")
-    print("-" * 80)
-    all_ok = True
+        assert lib_body.sign.name == ref_data["sign"], f"{planet_name} sign mismatch"
+        assert lib_body.house == ref_data["house"], f"{planet_name} house mismatch"
+
+        ref_longitude = parse_longitude_to_decimal(ref_data["longitude"], ref_data.get("sign"))
+        diff = abs(lib_body.longitude - ref_longitude)
+        diff = min(diff, 360.0 - diff)
+        assert diff < 0.001, f"{planet_name} longitude mismatch: {diff:.6f}°"
+
+        ref_lat = parse_dms_to_decimal(ref_data["latitude"])
+        assert (
+            abs(lib_body.latitude - ref_lat) < 0.001
+        ), f"{planet_name} latitude mismatch: {lib_body.latitude} vs {ref_lat}"
+
+        ref_decl = parse_dms_to_decimal(ref_data["declination"])
+        assert (
+            abs(lib_body.declination - ref_decl) < 0.001
+        ), f"{planet_name} declination mismatch: {lib_body.declination} vs {ref_decl}"
+
+        ref_speed = parse_dms_to_decimal(ref_data["speed"])
+        assert (
+            abs(lib_body.speed - ref_speed) < 0.001
+        ), f"{planet_name} speed mismatch: {lib_body.speed} vs {ref_speed}"
+
+
+def test_reference_1_house_cusps(reference_chart_1: NatalChart) -> None:
+    """Verify all 12 Placidus house cusps and declinations against reference 1."""
     for house_num, ref_data in HOUSES.items():
-        lib_house = chart.houses[house_num - 1]
-        ref_longitude = parse_longitude_to_decimal(ref_data['longitude'], ref_data['sign'])
-        diff = abs(lib_house.cusp_longitude - ref_longitude)
-        diff = min(diff, 360 - diff)
-        ref_dms = f"{ref_data['sign']:<9} {ref_data['longitude']}"
-        lib_dms = f"{lib_house.sign.name:<9} {lib_house.dms}"
-        status = "✅" if diff < 0.02 else "❌"
-        if status == "❌": all_ok = False
-        diff_str = f"{diff:.2f}°"
-        print(f"{house_num:<6} {ref_dms:<18} {lib_dms:<18} {diff_str:<10} {status}")
-    print("-" * 80)
-    print(f"Result: {'✅ House cusps are correct.' if all_ok else '❌ Errors in house cusps.'}")
-    return all_ok
+        lib_house = reference_chart_1.houses[house_num - 1]
+        assert lib_house.sign.name == ref_data["sign"], f"House {house_num} sign mismatch"
 
-def compare_aspects(chart: NatalChart) -> bool:
-    """Compares aspect type, numerical orb, and applying/separating status."""
-    print("\n" + "=" * 80)
-    print("ASPECTS COMPARISON")
-    print("=" * 80)
-    print(f"{'Body 1':<12} {'Body 2':<12} {'Ref Aspect':<22} {'Lib Aspect':<22} {'Ref Orb':<10} {'Lib Orb':<10} {'Diff':<10} {'Status'}")
-    print("-" * 80)
-    all_ok = True
-    lib_aspects_map: Dict[frozenset, Any] = {frozenset((a.body1.name, a.body2.name)): a for a in chart.aspects}
+        ref_longitude = parse_longitude_to_decimal(ref_data["longitude"], ref_data["sign"])
+        diff = abs(lib_house.cusp_longitude - ref_longitude)
+        diff = min(diff, 360.0 - diff)
+        assert diff < 0.001, f"House {house_num} cusp mismatch: {diff:.6f}°"
+
+        ref_decl = parse_dms_to_decimal(ref_data["declination"])
+        assert (
+            abs(lib_house.declination - ref_decl) < 0.001
+        ), f"House {house_num} declination mismatch: {lib_house.declination} vs {ref_decl}"
+
+
+def test_reference_1_aspects(reference_chart_1: NatalChart) -> None:
+    """Verify aspect types, orbs, and applying/separating ('a'/'s') status against reference 1."""
+    lib_aspects_map = {
+        frozenset((a.body1.name, a.body2.name)): a for a in reference_chart_1.aspects
+    }
     for (body1, body2), ref_data in ASPECTS.items():
         pair_key = frozenset((body1, body2))
         lib_aspect = lib_aspects_map.get(pair_key)
-        
-        if lib_aspect:
-            # Parse reference orb and determine applying/separating status
-            ref_orb_str = ref_data['orb']
-            is_applying_ref = 'a' in ref_orb_str
-            is_separating_ref = 's' in ref_orb_str
-            
-            # Remove suffixes and parse the numerical value
-            ref_orb_clean = ref_orb_str.replace('s', '').replace('a', '')
-            ref_orb_val = parse_dms_to_decimal(ref_orb_clean)
-            
-            # Get library orb value (preserve sign)
-            lib_orb_val = lib_aspect.orb
-            
-            # Compare absolute orb values
-            orb_diff = ((ref_orb_val) - (lib_orb_val))
-            
-            # Check if applying/separating status matches
-            # The 's' and 'a' suffixes in reference data indicate the status
-            # Library: positive orb = applying, negative orb = separating
-            is_applying_lib = lib_orb_val > 0
-            is_separating_lib = lib_orb_val < 0
-            
-            # For now, only check orb magnitude, not applying/separating status
-            # The reference data seems to have incorrect applying/separating status
-            type_ok = ref_data['type'] == lib_aspect.aspect_type
-            orb_ok = abs(orb_diff) < 1.0  # Increased tolerance to 1 degree
-            
-            if type_ok and orb_ok:
-                status = "✅"
-            else:
-                status = "❌"
-                all_ok = False
-            
-            orb_diff_str = f"{orb_diff:.2f}°"
-            print(f"{body1:<12} {body2:<12} {ref_data['type']:<22} {lib_aspect.aspect_type:<22}  {ref_data['orb']:<10} {lib_aspect.orb_str:<10} {orb_diff_str:<10} {status}")
-        else:
-            all_ok = False
-            print(f"{body1:<12} {ref_data['type']:<12} {body2:<12} {ref_data['orb']:<10} {'NOT FOUND':<10} {'N/A':<10} ❌")
-
-    print("-" * 80)
-    print(f"Result: {'✅ All aspect calculations are correct.' if all_ok else '❌ Mismatches found.'}")
-    return all_ok
-
-def main():
-    """Main test function."""
-    print("🔮 NATALY LIBRARY REFERENCE TEST 🔮")
-    print("Comparing library output with astro.com reference data.")
-    # Use the same user info as examples
-    name = "Joe Doe"
-    dob = '1990-02-27 09:15'
-    tz_offset = '+02:00'
-    latitude, longitude = BIRTH_LOCATION_DETAILED[1], BIRTH_LOCATION_DETAILED[0]
-    print(f"Reference: {name}, {dob} {tz_offset}, Izmir, Turkey")
-    print()
-    try:
-        birth_dt_utc = to_utc(dob, tz_offset)
-        chart = NatalChart(
-            person_name=name,
-            dt_utc=birth_dt_utc,
-            lat=latitude,
-            lon=longitude,
-            ephe_path=ephe_path,
+        assert lib_aspect is not None, f"Missing aspect between {body1} and {body2}"
+        assert lib_aspect.aspect_type == ref_data["type"], (
+            f"Aspect type mismatch for {body1}-{body2}: "
+            f"{lib_aspect.aspect_type} != {ref_data['type']}"
         )
-        planets_ok = compare_planetary_positions(chart)
-        houses_ok = compare_houses(chart)
-        aspects_ok = compare_aspects(chart)
-        
-        print("\n" + "=" * 80)
-        print("TEST SUMMARY")
-        print("=" * 80)
-        
-        if planets_ok and houses_ok and aspects_ok:
-            print("✅✅✅ Library is FULLY COMPATIBLE with reference data! ✅✅✅")
-        else:
-            print("❌❌❌ Library has mismatches with reference data. See details above. ❌❌❌")
-    except Exception as e:
-        print(f"\n❌ A critical error occurred during the test: {e}")
-        import traceback
-        traceback.print_exc()
 
-if __name__ == "__main__":
-    main()
+        ref_orb_str = ref_data["orb"]
+        expected_applying = "a" in ref_orb_str
+        assert lib_aspect.is_applying is expected_applying, (
+            f"Applying/Separating mismatch for {body1}-{body2} ({ref_orb_str}): "
+            f"got is_applying={lib_aspect.is_applying}"
+        )
+
+        ref_orb_clean = ref_orb_str.replace("s", "").replace("a", "")
+        ref_orb_val = parse_dms_to_decimal(ref_orb_clean)
+        assert (
+            abs(ref_orb_val - lib_aspect.orb) < 0.02
+        ), f"Orb mismatch for {body1}-{body2}: {lib_aspect.orb} vs {ref_orb_val}"
+
+
+def test_reference_1_distributions(reference_chart_1: NatalChart) -> None:
+    """Verify 14-body element x modality matrix against astro.com DISTRIBUTIONS."""
+    for element, modalities in DISTRIBUTIONS.items():
+        for modality, expected_bodies in modalities.items():
+            actual_bodies = [
+                b.name
+                for b in reference_chart_1.element_modality_matrix[element][modality]["bodies"]
+            ]
+            assert set(actual_bodies) == set(expected_bodies), (
+                f"Distribution mismatch at {element}/{modality}: "
+                f"{actual_bodies} != {expected_bodies}"
+            )

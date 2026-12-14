@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=45", "wheel"]
+requires = ["setuptools>=77.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "nataly"
-version = "0.1.6"
+version = "0.2.0"
 description = "A comprehensive astrology library for natal chart calculations, analysis, geometric chart layout extraction, and accurate declination calculations."
 readme = "README.md"
-license = {text = "MIT"}
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
 authors = [
     {name = "Göker", email = "goker@goker.dev"}
 ]
@@ -17,42 +18,52 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Astronomy",
     "Topic :: Scientific/Engineering :: Mathematics",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
 ]
-requires-python = ">=3.7"
+requires-python = ">=3.10"
 dependencies = [
     "pyswisseph>=2.10.3.2",
 ]
 
+[project.urls]
+Homepage = "https://github.com/gokerDEV/nataly"
+Repository = "https://github.com/gokerDEV/nataly"
+
 [project.optional-dependencies]
 dev = [
-    "pytest>=6.0",
-    "pytest-cov>=2.0",
-    "black>=21.0",
-    "flake8>=3.8",
-    "mypy>=0.800",
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "black>=23.0",
+    "flake8>=6.0",
+    "mypy>=1.0",
+    "build>=1.0",
+    "twine>=5.0",
 ]
 
+[tool.setuptools.packages.find]
+include = ["nataly*"]
+
+[tool.setuptools.package-data]
+nataly = ["py.typed", "ephe/*.se1"]
+
 [tool.black]
-line-length = 88
-target-version = ['py37']
+line-length = 100
+target-version = ["py310"]
 include = '\.pyi?$'
 extend-exclude = '''
 /(
-  # directories
   \.eggs
   | \.git
   | \.hg
   | \.mypy_cache
   | \.tox
   | \.venv
+  | venv
   | build
   | dist
 )/
@@ -66,7 +77,8 @@ python_functions = ["test_*"]
 addopts = "-v --cov=nataly --cov-report=term-missing"
 
 [tool.mypy]
-python_version = "3.7"
+python_version = "3.10"
 warn_return_any = true
 warn_unused_configs = true
-disallow_untyped_defs = true 
+disallow_untyped_defs = true
+ignore_missing_imports = true

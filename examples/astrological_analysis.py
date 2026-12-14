@@ -14,24 +14,9 @@ for planetary positions.
 """
 
 import datetime
-import os
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 from nataly import NatalChart, create_orb_config, BodyFilter, to_utc
-from nataly.constants import ASTROLOGICAL_BODY_GROUPS, ANGLES_SYMBOLS, SIGNS
 
-# === USER MUST SET THIS ===
-# Path to directory containing Swiss Ephemeris .se1 files (e.g. seas_18.se1, sepl_18.se1, ...)
-ephe_path = "/Users/goker/codes/nataly/ephe"  # <-- SET THIS TO YOUR EPHEMERIS DIRECTORY
-
-# Check ephemeris directory and files
-required_files = [
-    "seas_18.se1", "sepl_18.se1", "semo_18.se1", "seplm18.se1", "semom18.se1"
-]
-if not os.path.isdir(ephe_path):
-    raise RuntimeError(f"Ephemeris directory not found: {ephe_path}")
-missing = [f for f in required_files if not os.path.isfile(os.path.join(ephe_path, f))]
-if missing:
-    raise RuntimeError(f"Missing ephemeris files in {ephe_path}: {missing}\nPlease download from https://www.astro.com/ftp/swisseph/ephe/")
 
 class AstrologicalAnalyzer:
     """
@@ -85,7 +70,6 @@ class AstrologicalAnalyzer:
             lat=natal_lat,
             lon=natal_lon,
             orb_config=self.orb_config,
-            ephe_path=ephe_path
         )
         
         # Create transit chart if different from natal
@@ -101,7 +85,6 @@ class AstrologicalAnalyzer:
                     lat=transit_lat,
                     lon=transit_lon,
                     orb_config=self.orb_config,
-                    ephe_path=ephe_path
                 )
         
         return natal_chart, transit_chart
@@ -457,12 +440,7 @@ def main():
     
     # Print report
     print(report)
-    
-    # Save report to file
-    with open("astrological_report.txt", "w", encoding="utf-8") as f:
-        f.write(report)
-    
-    print("\nReport saved to 'astrological_report.txt'")
+
 
 
 if __name__ == "__main__":
