@@ -8,6 +8,7 @@
 
 import datetime
 from collections import defaultdict
+from pathlib import Path
 from typing import Any, Dict, List, Optional, TypedDict, Union
 
 from .config import OrbConfigMap
@@ -21,6 +22,7 @@ from .constants import (
 )
 from .engine import AstroEngine
 from .models import Aspect, Body, BodyFilter, House, OrbConfig
+from .timezone import TimezoneResolution, resolve_timezone, validate_coordinates
 
 
 class DistributionBucket(TypedDict):
@@ -43,6 +45,8 @@ class NatalChart:
         ephe_path: Optional[str] = None,
         house_system: str = "P",
     ) -> None:
+        validate_coordinates(lat, lon)
+        self.timezone_resolution: Optional[TimezoneResolution] = None
         self.name: str = person_name
         self.datetime_utc: datetime.datetime = (
             dt_utc.astimezone(datetime.timezone.utc) if dt_utc.tzinfo is not None else dt_utc
@@ -84,6 +88,37 @@ class NatalChart:
 
         self._calculate_distributions()
         self._calculate_element_modality_matrix()
+
+    @classmethod
+    def from_local(
+        cls,
+        person_name: str,
+        datetime: str,
+        latitude: float,
+        longitude: float,
+        timezone: str = "auto",
+        *,
+        fold: Optional[int] = None,
+        data_path: Optional[Path] = None,
+        orb_config: Optional[Union[OrbConfig, OrbConfigMap]] = None,
+        ephe_path: Optional[str] = None,
+        house_system: str = "P",
+    ) -> "NatalChart":
+        """Build a chart from a local wall time, resolving an IANA zone or UTC offset."""
+        resolved = resolve_timezone(
+            datetime, timezone, lat=latitude, lon=longitude, fold=fold, data_path=data_path
+        )
+        chart = cls(
+            person_name,
+            resolved.datetime_utc,
+            latitude,
+            longitude,
+            orb_config=orb_config,
+            ephe_path=ephe_path,
+            house_system=house_system,
+        )
+        chart.timezone_resolution = resolved
+        return chart
 
     def _calculate_distributions(self) -> None:
         """Calculate element, modality, polarity, quadrant, and hemisphere distributions."""

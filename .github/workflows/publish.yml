@@ -1,0 +1,104 @@
+name: Publish reviewed release
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_run_id:
+        description: Successful Python package workflow-dispatch run ID
+        type: string
+        required: true
+      source_reviewed:
+        description: I reviewed the exact candidate's source, runtime licenses and native library inventory
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: nataly-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: inputs.source_reviewed && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RUN_ID: ${{ inputs.candidate_run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify candidate run
+        id: candidate
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/candidate.json"
+          jq -e '.conclusion == "success" and .event == "workflow_dispatch" and .path == ".github/workflows/python-app.yml" and .head_branch == "main"' "$RUNNER_TEMP/candidate.json"
+          SHA="$(jq -r .head_sha "$RUNNER_TEMP/candidate.json")"
+          [[ "$(git rev-parse HEAD)" == "$SHA" ]]
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.candidate_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: nataly-*
+          path: release
+          merge-multiple: true
+      - name: Validate artifacts and generate formula
+        id: assets
+        env:
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
+        run: |
+          VERSION="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
+          [[ "$(cat release/SOURCE-COMMIT.txt)" == "$CANDIDATE_SHA" ]]
+          test -f "release/nataly-$VERSION.tar.gz"
+          test -f "release/nataly-$VERSION-py3-none-any.whl"
+          for target in linux-x86_64 linux-aarch64 darwin-x86_64 darwin-arm64; do
+            test -f "release/nataly-$VERSION-$target.tar.gz"
+            test -f "release/nataly-$VERSION-$target-sources.tar.gz"
+          done
+          for arch in amd64 arm64; do
+            test -f "release/nataly-${VERSION}_$arch.deb"
+          done
+          mkdir -p Formula
+          python3 scripts/generate-homebrew.py "$VERSION" release > Formula/nataly.rb
+          cp Formula/nataly.rb release/nataly.rb
+          (cd release && sha256sum *.tar.gz *.whl *.deb nataly.rb SOURCE-COMMIT.txt > SHA256SUMS)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Check PyPI packages
+        run: |
+          python3 -m pip install twine
+          twine check release/*.whl "release/nataly-${{ steps.assets.outputs.version }}.tar.gz"
+      - name: Publish GitHub release and corresponding sources
+        env:
+          VERSION: ${{ steps.assets.outputs.version }}
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
+        run: |
+          # A fresh version is required; do not silently replace published artifacts.
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Release already exists; inspect it and recover manually." >&2
+            exit 1
+          fi
+          gh release create "v$VERSION" --target "$CANDIDATE_SHA" --draft --title "Nataly $VERSION" --generate-notes
+          gh release upload "v$VERSION" release/*
+          gh release edit "v$VERSION" --draft=false
+      - name: Publish PyPI
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+          VERSION: ${{ steps.assets.outputs.version }}
+        run: twine upload release/*.whl "release/nataly-$VERSION.tar.gz"
+      - name: Publish custom Homebrew tap
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/nataly.rb
+          git commit -m "chore: publish Homebrew formula for v${{ steps.assets.outputs.version }}"
+          git push origin HEAD:main

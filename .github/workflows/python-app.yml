@@ -5,8 +5,6 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-  release:
-    types: [published]
   workflow_dispatch:
   schedule:
     # Run monthly so GitHub's 90-day Actions retention never leaves the badge in "no status"
@@ -36,39 +34,59 @@ jobs:
       - name: Run tests
         run: |
           pytest
+      - name: Test real geographical timezone dataset
+        if: matrix.python-version == '3.12'
+        env:
+          NATALY_TIMEZONE_DATA: ${{ runner.temp }}/nataly-timezones.sqlite3
+          NATALY_TEST_REAL_BOUNDARIES: "1"
+        run: |
+          python -m nataly timezone-data install
+          pytest tests/test_timezone.py -k real_boundaries
       - name: Build and verify package
         run: |
           python -m build
           twine check dist/*
 
-  publish:
+  standalone:
     needs: build
-    runs-on: ubuntu-latest
-    if: github.event_name == 'release' && github.event.action == 'published'
-    permissions:
-      contents: write
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install build tools
+      - name: Build standalone CLI
         run: |
           python -m pip install --upgrade pip
-          pip install build twine
-      - name: Build and check package
+          bash scripts/build-cli.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nataly-cli-${{ matrix.os }}
+          path: release/*
+          if-no-files-found: error
+
+  source-package:
+    needs: build
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build exact release source and wheel
         run: |
+          python -m pip install build twine
           python -m build
           twine check dist/*
-      - name: Attach wheel and sdist to GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release upload "${{ github.event.release.tag_name }}" dist/* --clobber
-      - name: Publish to PyPI
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
-        run: |
-          twine upload dist/*
+          printf '%s\n' "$GITHUB_SHA" > dist/SOURCE-COMMIT.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nataly-package
+          path: dist/*
+          if-no-files-found: error

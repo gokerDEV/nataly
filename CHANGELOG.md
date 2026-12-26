@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - Unreleased
+
+### Added
+- Offline automatic timezone lookup from a separately installed ODbL boundary dataset,
+  with Python standard-library IANA historical offset resolution, DST ambiguity checks,
+  explicit offsets, and timezone/version metadata.
+- `NatalChart.from_local()` and `resolve_timezone()`.
+- Versioned JSON CLI with stdin/stdout integration, PyPI console entry point, and
+  two-stage release automation for Nuitka Linux/macOS standalone archives, Debian
+  packages, PyPI and a checksummed custom Homebrew tap.
+- A reproducible reference residual report (`python -m tests.precision`).
+
+### Changed
+- Reference tolerance reduced from 3.6 arcseconds to 0.6 arcsecond (0.6 arcsecond/day
+  for speed); corrected exact coordinates for reference 1.
+- Documented the measured maximum residual (0.503609 arcsecond) and the scope of
+  the reference validation rather than claiming strict sub-0.5 arcsecond accuracy.
+- No additional third-party runtime Python dependency; Swiss Ephemeris and AGPL
+  licensing remain unchanged.
+
 ## [0.2.0] - 2026-12-15
 
 ### Changed (Breaking / Legal)

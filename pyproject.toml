@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nataly"
-version = "0.2.0"
+version = "0.4.0"
 description = "A comprehensive astrology library for natal chart calculations, analysis, geometric chart layout extraction, and accurate declination calculations."
 readme = "README.md"
 license = "AGPL-3.0-or-later"
@@ -29,6 +29,9 @@ requires-python = ">=3.10"
 dependencies = [
     "pyswisseph>=2.10.3.2",
 ]
+
+[project.scripts]
+nataly = "nataly.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/gokerDEV/nataly"

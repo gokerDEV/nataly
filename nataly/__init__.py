@@ -49,8 +49,9 @@ from .engine import AstroEngine
 from .layout import ChartLayout
 from .models import Aspect, Body, BodyFilter, House, OrbConfig, Sign
 from .utils import setup_logging, to_utc
+from .timezone import TimezoneResolution, resolve_timezone, timezone_at
 
-__version__ = "0.2.0"
+__version__ = "0.4.0"
 __author__ = "Göker"
 __email__ = "goker@goker.dev"
 __license__ = "AGPL-3.0-or-later"
@@ -87,6 +88,9 @@ __all__ = [
     "get_default_orb_config",
     # Utilities
     "to_utc",
+    "TimezoneResolution",
+    "resolve_timezone",
+    "timezone_at",
     "setup_logging",
     # Constants and data
     "SIGNS",

@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Build on the target OS/architecture in an isolated CPython environment.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
+os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+arch="$(uname -m)"
+name="nataly-$version-$os-$arch"
+mkdir -p release build/standalone-sources build/nuitka
+sources="$(pwd)/build/standalone-sources"
+python -m pip download --require-hashes --no-deps --no-binary=:all: \
+    -r scripts/standalone-sources.txt -d "$sources"
+# Build the actual Swiss extension and compiler from the archived sources.
+python -m pip install "$sources"/pyswisseph-*.tar.gz "$sources"/nuitka-*.tar.gz
+python -m pip install --no-deps .
+python_version="$(python -c 'import platform; print(platform.python_version())')"
+curl --fail --location --retry 3 \
+    "https://www.python.org/ftp/python/$python_version/Python-$python_version.tar.xz" \
+    --output "$sources/Python-$python_version.tar.xz"
+
+python -m nuitka --mode=standalone --assume-yes-for-downloads \
+    --output-dir=build/nuitka --output-filename=nataly \
+    --include-data-dir=nataly/ephe=nataly/ephe \
+    --report=build/nuitka/compilation-report.xml \
+    scripts/nataly_entry.py
+
+bundle="build/cli-dist/nataly"
+mkdir -p build/cli-dist
+rm -rf "$bundle"
+# Nuitka names the directory after the entry script, not the output executable.
+mv build/nuitka/nataly_entry.dist "$bundle"
+test -x "$bundle/nataly"
+mkdir -p "$bundle/licenses"
+cp LICENSE "$bundle/licenses/Nataly-AGPL-3.0.txt"
+cp nataly/ephe/NOTICE "$bundle/licenses/Swiss-Ephemeris-NOTICE.txt"
+cp docs/LICENSING.md "$bundle/LICENSING.md"
+cp README.md "$bundle/README.md"
+python scripts/collect-source-notices.py "$sources" "$bundle/licenses"
+python -m pip freeze > "$bundle/BUILD-REQUIREMENTS.txt"
+python -VV > "$bundle/PYTHON-BUILD.txt"
+python -m nuitka --version >> "$bundle/PYTHON-BUILD.txt"
+python -m sysconfig >> "$bundle/PYTHON-BUILD.txt"
+cp build/nuitka/compilation-report.xml "$bundle/COMPILATION-REPORT.xml"
+{
+    echo "Bundled files and dynamic library references:"
+    find "$bundle" -type f -print | sort
+    if [[ "$os" == linux ]]; then
+        find "$bundle" -type f \( -name '*.so*' -o -name nataly \) -print0 |
+            while IFS= read -r -d '' f; do echo "=== $f"; ldd "$f" || true; done
+    else
+        find "$bundle" -type f \( -name '*.so' -o -name '*.dylib' -o -name nataly \) -print0 |
+            while IFS= read -r -d '' f; do echo "=== $f"; otool -L "$f" || true; done
+    fi
+} > "$bundle/NATIVE-LIBRARIES.txt"
+cat > "$bundle/SOURCE.txt" <<EOF
+Nataly $version — AGPL-3.0-or-later
+Corresponding Nataly source: nataly-$version.tar.gz
+Compiler and runtime source archive: $name-sources.tar.gz
+Both are offered alongside this binary at no additional charge:
+https://github.com/gokerDEV/nataly/releases/tag/v$version
+Build instructions: docs/DISTRIBUTION.md in the source archive.
+See licenses/, NATIVE-LIBRARIES.txt and LICENSING.md.
+EOF
+cp "$bundle/"{BUILD-REQUIREMENTS.txt,PYTHON-BUILD.txt,COMPILATION-REPORT.xml,NATIVE-LIBRARIES.txt} "$sources/"
+cp -R "$bundle/licenses" "$sources/licenses"
+# Keep the evidence available for the exact candidate review.
+tar -czf "release/$name-sources.tar.gz" -C "$sources" .
+# Test from outside the source tree and on the bundled runtime.
+executable="$(pwd)/$bundle/nataly"
+(cd /tmp && "$executable" --version)
+"$bundle/nataly" chart --datetime 1990-02-27T07:15Z --lat 38.42 --lon 27.15 \
+    | python -c 'import json,sys; x=json.load(sys.stdin); assert len(x["data"]["bodies"]) == 23; assert not x["data"]["missing_bodies"]'
+"$bundle/nataly" timezone --datetime 1990-02-27T09:15 --timezone Europe/Istanbul \
+    | python -c 'import json,sys; assert json.load(sys.stdin)["data"]["offset_seconds"] == 7200'
+tar -czf "release/$name.tar.gz" -C build/cli-dist nataly
+if [[ "$os" == linux ]] && command -v dpkg-deb >/dev/null; then
+    debarch="$(dpkg --print-architecture)"
+    root="build/deb-$debarch"
+    rm -rf "$root"
+    mkdir -p "$root/DEBIAN" "$root/opt" "$root/usr/bin" "$root/usr/share/doc/nataly"
+    cp -R "$bundle" "$root/opt/nataly"
+    printf '#!/bin/sh\nexec /opt/nataly/nataly "$@"\n' > "$root/usr/bin/nataly"
+    chmod 755 "$root/usr/bin/nataly"
+    cp docs/LICENSING.md "$root/usr/share/doc/nataly/copyright"
+    cp "$bundle/SOURCE.txt" "$root/usr/share/doc/nataly/SOURCE.txt"
+    cat > "$root/DEBIAN/control" <<EOF
+Package: nataly
+Version: $version
+Architecture: $debarch
+Maintainer: Nataly <goker@goker.dev>
+Depends: libc6 (>= 2.35), tzdata, ca-certificates
+Section: science
+Priority: optional
+Description: Nataly standalone astronomical chart command line tool
+EOF
+    dpkg-deb --root-owner-group --build "$root" "release/nataly-${version}_${debarch}.deb"
+    dpkg-deb --info "release/nataly-${version}_${debarch}.deb"
+fi

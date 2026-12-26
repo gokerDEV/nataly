@@ -4,6 +4,7 @@ import pytest
 
 from nataly import NatalChart, to_utc
 from nataly.models import parse_dms_to_decimal, parse_longitude_to_decimal
+from .precision import REFERENCE_TOLERANCE_DEG
 from .references import ASPECTS, BIRTH_LOCATION_DETAILED, DISTRIBUTIONS, HOUSES, PLANETS
 
 
@@ -32,21 +33,21 @@ def test_reference_1_planetary_positions(reference_chart_1: NatalChart) -> None:
         ref_longitude = parse_longitude_to_decimal(ref_data["longitude"], ref_data.get("sign"))
         diff = abs(lib_body.longitude - ref_longitude)
         diff = min(diff, 360.0 - diff)
-        assert diff < 0.001, f"{planet_name} longitude mismatch: {diff:.6f}°"
+        assert diff < REFERENCE_TOLERANCE_DEG, f"{planet_name} longitude mismatch: {diff:.6f}°"
 
         ref_lat = parse_dms_to_decimal(ref_data["latitude"])
         assert (
-            abs(lib_body.latitude - ref_lat) < 0.001
+            abs(lib_body.latitude - ref_lat) < REFERENCE_TOLERANCE_DEG
         ), f"{planet_name} latitude mismatch: {lib_body.latitude} vs {ref_lat}"
 
         ref_decl = parse_dms_to_decimal(ref_data["declination"])
         assert (
-            abs(lib_body.declination - ref_decl) < 0.001
+            abs(lib_body.declination - ref_decl) < REFERENCE_TOLERANCE_DEG
         ), f"{planet_name} declination mismatch: {lib_body.declination} vs {ref_decl}"
 
         ref_speed = parse_dms_to_decimal(ref_data["speed"])
         assert (
-            abs(lib_body.speed - ref_speed) < 0.001
+            abs(lib_body.speed - ref_speed) < REFERENCE_TOLERANCE_DEG
         ), f"{planet_name} speed mismatch: {lib_body.speed} vs {ref_speed}"
 
 
@@ -59,11 +60,11 @@ def test_reference_1_house_cusps(reference_chart_1: NatalChart) -> None:
         ref_longitude = parse_longitude_to_decimal(ref_data["longitude"], ref_data["sign"])
         diff = abs(lib_house.cusp_longitude - ref_longitude)
         diff = min(diff, 360.0 - diff)
-        assert diff < 0.001, f"House {house_num} cusp mismatch: {diff:.6f}°"
+        assert diff < REFERENCE_TOLERANCE_DEG, f"House {house_num} cusp mismatch: {diff:.6f}°"
 
         ref_decl = parse_dms_to_decimal(ref_data["declination"])
         assert (
-            abs(lib_house.declination - ref_decl) < 0.001
+            abs(lib_house.declination - ref_decl) < REFERENCE_TOLERANCE_DEG
         ), f"House {house_num} declination mismatch: {lib_house.declination} vs {ref_decl}"
 
 

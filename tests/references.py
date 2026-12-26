@@ -8,7 +8,7 @@ from datetime import datetime
 
 BIRTH_DATE = datetime(1990, 2, 27, 7, 15)
 BIRTH_LOCATION = (27.09, 38.25)
-BIRTH_LOCATION_DETAILED = (27.150, 38.4167)
+BIRTH_LOCATION_DETAILED = (27 + 9 / 60, 38 + 25 / 60)
 
 # Planet data: Planet, Sign, Longitude, House, Speed, Latitude, Declination
 PLANETS = {

@@ -147,4 +147,6 @@ Thumbs.db
 # Generated example outputs
 astrological_report.txt
 nataly_example_data.json
- 
+
+# Standalone release artifacts
+/release/

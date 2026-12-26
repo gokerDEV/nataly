@@ -11,7 +11,7 @@ A Python library for high-precision astrological chart calculations, aspect anal
 
 ## Key Features
 
-- **Astronomical Precision**: Validated against standard astronomical ephemeris reference tables to within sub-arcsecond (`< 0.5"`) accuracy across longitudes, latitudes, speeds, house cusps, and declinations.
+- **Reference precision**: Two whole-arcsecond reference charts pass a **0.6 arcsecond** angular tolerance (0.6 arcsecond/day for speed). Maximum observed angular residual: **0.503609 arcsecond**. See [Accuracy and validation](#accuracy-and-validation).
 - **Comprehensive Celestial Bodies**:
   - **Luminaries**: Sun, Moon
   - **Planets**: Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto
@@ -87,6 +87,161 @@ print("Earth / Cardinal:", earth_cardinal)
 # House cusps with rulers and declinations
 for house in chart.houses:
     print(f"House {house.id}: {house.dms} {house.sign.name} (decl: {house.declination_dms})")
+```
+
+## Local Date and Time
+
+Python 3.10+ provides IANA timezone conversion through the standard-library `zoneinfo`
+module. For coordinate-based lookup, install the separately licensed boundary dataset once:
+
+```bash
+nataly timezone-data install
+```
+
+The installer downloads the pinned Timezone Boundary Builder 2026f “since 1970” archive
+(approximately 44 MB compressed), verifies its SHA-256, and converts the original polygon
+coordinates into a local SQLite database without adding a Python dependency. Installation
+may require substantially more RAM and disk space than the compressed archive. No network
+access is needed for subsequent calculations. An already downloaded upstream archive can
+be used with `nataly timezone-data install --archive /path/to/timezones-1970.geojson.zip`.
+
+```python
+from nataly import NatalChart, resolve_timezone
+
+chart = NatalChart.from_local(
+    person_name="Example",
+    datetime="1990-02-27T09:15:00",
+    latitude=41.666,
+    longitude=26.555,
+    timezone="auto",
+)
+print(chart.datetime_utc)
+print(chart.timezone_resolution)
+```
+
+Specify an IANA identifier (e.g. `Europe/Istanbul`) or explicit offset (`+02:00`) to
+bypass the boundary data. The legacy UTC constructor and `to_utc()` remain supported.
+
+- The standard-library timezone rules handle date-specific DST and offsets.
+- Ambiguous repeated times must specify `fold=0` (earlier) or `fold=1` (later).
+- Nonexistent local times, unknown zones, gaps, overlaps, and exact boundary matches are
+  rejected rather than guessed. Explicit timezones or offsets remain available.
+- The modern geographic boundaries cannot reconstruct historical border changes, and
+  pre-1970 timezone rules may be incomplete. Resolution metadata includes warnings and
+  the boundary/TZDB versions when available.
+- On Linux, ensure the system `tzdata` package is installed and maintained. On macOS,
+  the OS supplies timezone data.
+- The database defaults to `$XDG_DATA_HOME/nataly/timezones.sqlite3` (or
+  `~/.local/share/nataly/timezones.sqlite3`). Set `NATALY_TIMEZONE_DATA` to an absolute
+  database path for a service account.
+
+Boundary data: [Timezone Boundary Builder](https://github.com/evansiroky/timezone-boundary-builder)
+(and © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)), licensed
+under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Its database is separate
+from the AGPL Nataly program. The download source and attribution are preserved in
+database metadata. See `nataly/timezone_data.py` for the reproducible conversion.
+
+## Command Line Interface
+
+Install the isolated CLI with Python 3.10+ and pipx:
+
+```bash
+pipx install nataly
+nataly info
+nataly timezone-data install
+nataly chart --datetime "1990-02-27T09:15:00" --lat 41.666 --lon 26.555 --timezone auto
+```
+
+Commands: `chart` (complete chart), `positions`, `aspects`, `layout`, `transit --stdin`, `timezone`,
+`timezone-data install`, `info`, and `--version`. An ISO timestamp with an explicit
+offset (including `Z`) is accepted without the boundary dataset or a `--timezone` flag.
+
+For application integration, install the CLI independently of the web service and
+invoke it using a JSON request on stdin:
+
+```bash
+printf '%s' '{"datetime":"1990-02-27T09:15:00","latitude":41.666,"longitude":26.555,"timezone":"Europe/Istanbul","house_system":"P"}' | nataly chart --stdin
+```
+
+For transit analysis, use `nataly transit --stdin` with a JSON object containing
+`natal` and `transit` chart requests. The response includes both charts, cross-chart
+aspects and a bi-wheel layout.
+
+The response is a single JSON object on stdout with `schema_version: "1"` and a `data`
+field. Chart output includes bodies, houses, aspects, distributions, timezone metadata
+and a list of missing bodies (if any ephemeris data is unavailable). Diagnostics go to
+stderr; failure exits nonzero without a chart result. Date, time, location and names
+can be passed over stdin rather than appearing in the process argument list.
+
+### Standalone distribution
+
+Nataly provides four installation channels: PyPI, GitHub Releases, a custom
+Homebrew tap, and directly downloadable Debian packages. The standalone
+packages use Nuitka, include a CPython runtime and Swiss Ephemeris, and do not
+require a separate Python install. The timezone boundary database is installed
+separately.
+
+See [Distribution and release instructions](docs/DISTRIBUTION.md) for commands,
+platform support, building and publishing. See [Licensing](docs/LICENSING.md)
+for corresponding source, bundled licenses and service integration constraints.
+
+For a service, use a fixed executable path and pass validated request data (do not
+forward arbitrary user-controlled program settings such as `ephe_path`):
+
+```python
+import json
+import subprocess
+
+payload = {
+    "datetime": "1990-02-27T09:15:00",
+    "latitude": 41.666,
+    "longitude": 26.555,
+    "timezone": "auto",
+    "house_system": "P",
+}
+result = subprocess.run(
+    ["/usr/bin/nataly", "chart", "--stdin"],
+    input=json.dumps(payload),
+    capture_output=True,
+    text=True,
+    check=True,
+    timeout=10,
+)
+chart = json.loads(result.stdout)["data"]
+```
+
+The CLI provides a separate process and public JSON protocol rather than importing
+Nataly into the service process. This separation does not change the licenses of
+Nataly or Swiss Ephemeris and is not a guarantee that the service has no AGPL obligations.
+
+## Accuracy and validation
+
+The two supplied reference tables record whole arcseconds. The previous threshold
+(0.001 degree = 3.6 arcseconds) was tightened to **0.6 arcsecond** (0.000166667 degree),
+allowing a small margin over whole-arcsecond rounding. The first chart now uses exact
+degree/minute coordinates instead of a rounded decimal latitude.
+
+Measured residuals on macOS, Python 3.13, Swiss Ephemeris 2.10.03:
+
+| Field | Samples | Maximum residual | RMSE |
+| --- | ---: | ---: | ---: |
+| Body longitude | 26 | 0.495668″ | 0.295142″ |
+| Body latitude | 26 | 0.462705″ | 0.274065″ |
+| Body declination | 26 | 0.503609″ | 0.307122″ |
+| Body speed | 26 | 0.483330″/day | 0.298193″/day |
+| House cusp longitude | 24 | 0.490852″ | 0.325718″ |
+| House cusp declination | 24 | 0.492422″ | 0.280485″ |
+
+This describes agreement with the 152 reference values, not an independent guarantee
+of absolute astronomical accuracy across all dates, bodies, and house systems.
+The largest angular residual is Mars declination in reference 2. Strict 0.5″ accuracy
+across all reference values cannot be claimed.
+
+Reproduce the residual report using the repository:
+
+```bash
+python -m tests.precision
+pytest tests/test_reference.py tests/test_reference_2.py
 ```
 
 ## Advanced Usage
