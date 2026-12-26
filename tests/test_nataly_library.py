@@ -174,7 +174,7 @@ class TestNatalChartAndEngine:
         assert isinstance(sample_chart.houses[0].absolute_dms, str)
         assert isinstance(sample_chart.houses[0].declination_dms, str)
 
-        # Element-modality matrix must sum to 14 astro.com distribution bodies
+        # Element-modality matrix must sum to 14 standard distribution bodies
         matrix_total = sum(
             cell["count"]
             for row in sample_chart.element_modality_matrix.values()
@@ -297,3 +297,17 @@ class TestChartLayout:
         assert biwheel_data["transit"] is not None
         assert len(biwheel_data["transit"]["bodies"]) == len(transit_chart.bodies_dict)
         assert len(biwheel_data["transit"]["aspects"]) > 0
+
+    def test_timezone_aware_non_utc_normalization(self) -> None:
+        tz_plus2 = datetime.timezone(datetime.timedelta(hours=2))
+        local_aware = datetime.datetime(1990, 2, 27, 9, 15, tzinfo=tz_plus2)
+        utc_aware = datetime.datetime(1990, 2, 27, 7, 15, tzinfo=datetime.timezone.utc)
+
+        chart_local = NatalChart("LocalAware", local_aware, 38.4167, 27.15)
+        chart_utc = NatalChart("UtcAware", utc_aware, 38.4167, 27.15)
+
+        assert chart_local.datetime_utc == chart_utc.datetime_utc
+        assert (
+            abs(chart_local.bodies_dict["AC"].longitude - chart_utc.bodies_dict["AC"].longitude)
+            < 1e-9
+        )

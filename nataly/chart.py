@@ -44,10 +44,14 @@ class NatalChart:
         house_system: str = "P",
     ) -> None:
         self.name: str = person_name
-        self.datetime_utc: datetime.datetime = dt_utc
+        self.datetime_utc: datetime.datetime = (
+            dt_utc.astimezone(datetime.timezone.utc) if dt_utc.tzinfo is not None else dt_utc
+        )
         self.latitude: float = lat
         self.longitude: float = lon
         self.house_system: str = house_system
+        self.orb_config: Optional[Union[OrbConfig, OrbConfigMap]] = orb_config
+        self.ephe_path: Optional[str] = ephe_path
 
         engine = AstroEngine(
             orb_config=orb_config,
@@ -59,7 +63,7 @@ class NatalChart:
 
         self.bodies_dict: Dict[str, Body]
         self.houses: List[House]
-        self.bodies_dict, self.houses = engine.get_planets_and_houses(dt_utc, lat, lon)
+        self.bodies_dict, self.houses = engine.get_planets_and_houses(self.datetime_utc, lat, lon)
         self.aspects: List[Aspect] = engine.get_aspects(self.bodies_dict)
 
         self.planets: List[Body] = [

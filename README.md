@@ -11,7 +11,7 @@ A Python library for high-precision astrological chart calculations, aspect anal
 
 ## Key Features
 
-- **Astronomical Precision**: Validated against Astrodienst (`astro.com`) reference data sheets to within sub-arcsecond (`< 0.5"`) accuracy across longitudes, latitudes, speeds, house cusps, and declinations.
+- **Astronomical Precision**: Validated against standard astronomical ephemeris reference tables to within sub-arcsecond (`< 0.5"`) accuracy across longitudes, latitudes, speeds, house cusps, and declinations.
 - **Comprehensive Celestial Bodies**:
   - **Luminaries**: Sun, Moon
   - **Planets**: Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto
@@ -21,10 +21,10 @@ A Python library for high-precision astrological chart calculations, aspect anal
   - **Chart Angles**: Ascendant (`AC`), Midheaven (`MC`), Imum Coeli (`IC`), Descendant (`DC`) with instantaneous diurnal angular speeds (`swe.houses_ex2`).
 - **Configurable House Systems**: `Placidus` (`'P'`, default), `Whole Sign` (`'W'`), `Koch` (`'K'`), `Equal` (`'E'`), `Campanus` (`'C'`), `Regiomontanus` (`'R'`), and `Porphyrius` (`'O'`).
 - **Exact Declinations**: Equatorial declinations for all celestial bodies (`SEFLG_EQUATORIAL`), chart angles, and house cusps using true ecliptic obliquity (`swe.ECL_NUT`) and exact spherical trigonometry.
-- **Astrodienst-Compatible Aspect Engine**:
+- **Comprehensive Aspect Engine**:
   - Major and minor aspects (`Conjunction`, `Opposition`, `Trine`, `Square`, `Sextile`, `Quincunx`, `Sesquiquadrate`, `Semisquare`, `Semisextile`, `Quintile`, `Biquintile`).
   - Built-in `Default` and `Classical` 5x5 orb presets plus custom `OrbConfig` support.
-  - True angular-velocity kinematics for **Applying / Separating** (`is_applying`) status — including aspects to `AC` and `MC` — and full asymmetric transit-to-natal aspect comparison.
+  - True angular-velocity kinematics for **Applying / Separating** (`is_applying`) status (including aspects to `AC` and `MC`) and full asymmetric transit-to-natal aspect comparison.
 - **14-Body Distributions & Dignities**: Element, modality, polarity, quadrant, and hemisphere distributions, a 14-point (`10 planets + Chiron + True Node + AC + MC`) 3×4 Element × Modality matrix, and classical/modern planetary dignities (`domicile`, `exaltation`, `detriment`, `fall`).
 - **Geometric Chart Layout**: Ready-to-render 2D circular coordinates for single natal wheels and bi-wheel transit charts via `ChartLayout`.
 - **Bundled Ephemeris Files**: Ships with required Swiss Ephemeris `.se1` files out of the box (overridable per chart or globally via `ephe_path`) and full PEP 561 static typing (`py.typed`).
@@ -232,9 +232,9 @@ python -m build && twine check dist/*
 
 ## License & Attribution
 
-This project is licensed under the **GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)** — see the [LICENSE](LICENSE) file for the full license text.
+This project is free software licensed under the **GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)**. See the [LICENSE](LICENSE) file for the full license text.
 
-Nataly builds upon [`pyswisseph`](https://pypi.org/project/pyswisseph/) and bundles ephemeris data files from the **Swiss Ephemeris**, developed and copyrighted by **Astrodienst AG** (Zürich, Switzerland) and distributed under the GNU Affero General Public License v3.0.
+Nataly uses [`pyswisseph`](https://pypi.org/project/pyswisseph/) (Python bindings for the Swiss Ephemeris) and includes Swiss Ephemeris `.se1` data files (`Swiss Ephemeris Inside`) under the GNU Affero General Public License v3.0. Preserved upstream copyright and non-endorsement notices for the bundled `.se1` data files are located in [`nataly/ephe/NOTICE`](nataly/ephe/NOTICE). Upstream Swiss Ephemeris authors have no affiliation with or control over this library. If you run or distribute software or a network service built on Nataly under AGPL-3.0, ensure full compliance with the source-availability requirements of GNU AGPL v3 (including Section 13 for network services).
 
 ## Version History
 

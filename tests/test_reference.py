@@ -1,4 +1,4 @@
-"""Pytest reference validation suite against astro.com reference chart 1 (Izmir, 1990)."""
+"""Pytest reference validation suite against ephemeris reference chart 1 (Izmir, 1990)."""
 
 import pytest
 
@@ -96,7 +96,7 @@ def test_reference_1_aspects(reference_chart_1: NatalChart) -> None:
 
 
 def test_reference_1_distributions(reference_chart_1: NatalChart) -> None:
-    """Verify 14-body element x modality matrix against astro.com DISTRIBUTIONS."""
+    """Verify 14-body element x modality matrix against reference distribution counts."""
     for element, modalities in DISTRIBUTIONS.items():
         for modality, expected_bodies in modalities.items():
             actual_bodies = [

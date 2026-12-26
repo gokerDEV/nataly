@@ -2,6 +2,6 @@ include README.md
 include LICENSE
 include pyproject.toml
 recursive-include nataly *.py py.typed
-recursive-include nataly/ephe *.se1
+recursive-include nataly/ephe *.se1 NOTICE
 recursive-exclude * __pycache__
 recursive-exclude * *.py[co]

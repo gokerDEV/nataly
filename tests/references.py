@@ -1,4 +1,4 @@
-# Jon Doe - astro.com reference
+# Jon Doe - ephemeris reference dataset 1
 # born on Tu., 27 February 1990
 # in Izmir, TUR, 27e09, 38n25
 # Time 9:15 a.m.
@@ -134,7 +134,7 @@ HOUSES = {
     12: {"sign": "Pisces", "longitude": "19°47'58\"", "declination": "4°2'24\"S"},
 }
 
-# Element and modality distributions (14 standard Astrodienst bodies)
+# Element and modality distributions (14 standard chart bodies)
 DISTRIBUTIONS = {
     "Fire": {"Cardinal": ["Moon"], "Fixed": [], "Mutable": []},
     "Earth": {

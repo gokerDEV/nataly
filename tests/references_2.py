@@ -1,4 +1,4 @@
-# Jane Doe - astro.com reference
+# Jane Doe - ephemeris reference dataset 2
 # born on Fr., 28 March 1997
 # in Uskudar, TUR, 29e01, 41n01
 # Time 4:00 p.m.
@@ -8,7 +8,7 @@ from datetime import datetime
 
 BIRTH_DATE = datetime(1997, 3, 28, 16, 0)
 BIRTH_LOCATION = (29.01, 41.01)
-# 29e01, 41n01 in decimal degrees (matching astro.com header)
+# 29e01, 41n01 in decimal degrees (decimal degree coordinates)
 BIRTH_LOCATION_DETAILED = (29.0 + 1.0 / 60.0, 41.0 + 1.0 / 60.0)
 
 # Planet data: Planet, Sign, Longitude, House, Speed, Latitude, Declination
@@ -135,7 +135,7 @@ HOUSES = {
     12: {"sign": "Virgo", "longitude": "8°24'58\"", "declination": "8°24'49\"N"},
 }
 
-# Element and modality distributions (14 standard Astrodienst bodies)
+# Element and modality distributions (14 standard chart bodies)
 DISTRIBUTIONS = {
     "Fire": {
         "Cardinal": ["Sun", "Mercury", "Venus", "Saturn"],

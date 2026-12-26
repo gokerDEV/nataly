@@ -289,7 +289,7 @@ def _normalize_group_orbs(raw_group: Dict[str, float]) -> Dict[str, float]:
 
 @dataclass
 class OrbConfig:
-    """Configurable orb settings compatible with Astrodienst's 5x5 orb matrix."""
+    """Configurable 5x5 orb matrix settings across body and aspect categories."""
 
     orb_luminaries: Dict[str, float] = field(
         default_factory=lambda: dict(ORB_CONFIGS["Default"]["orb_luminaries"])

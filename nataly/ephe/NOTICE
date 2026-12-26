@@ -1,0 +1,17 @@
+Swiss Ephemeris Data Files Notice
+=================================
+
+The `.se1` ephemeris data files in this directory (`seas_18.se1`, `sepl_18.se1`,
+`semo_18.se1`, `seplm18.se1`, `semom18.se1`) originate from the Swiss Ephemeris
+and are distributed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+
+Preserved upstream copyright notice (per Swiss Ephemeris license conditions):
+
+  Authors of the Swiss Ephemeris: Dieter Koch and Alois Treindl.
+  Copyright (C) Astrodienst AG, Switzerland.
+
+  The authors of Swiss Ephemeris have no control or influence over any of the
+  derived works, i.e. over software or services created by other programmers
+  who use Swiss Ephemeris functions. The names of the authors or of the
+  copyright holder must not be used for promoting any software, product or
+  service which uses or contains the Swiss Ephemeris.

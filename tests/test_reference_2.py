@@ -1,4 +1,4 @@
-"""Pytest reference validation suite against astro.com reference chart 2 (Uskudar, 1997)."""
+"""Pytest reference validation suite against ephemeris reference chart 2 (Uskudar, 1997)."""
 
 import pytest
 

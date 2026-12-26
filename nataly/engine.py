@@ -174,6 +174,8 @@ class AstroEngine:
         lon: float,
     ) -> Tuple[Dict[str, Body], List[House]]:
         """Calculate celestial body positions and house cusps."""
+        if dt_utc.tzinfo is not None:
+            dt_utc = dt_utc.astimezone(datetime.timezone.utc)
         ut_hours = (
             dt_utc.hour
             + dt_utc.minute / 60.0

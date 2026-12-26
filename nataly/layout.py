@@ -29,7 +29,11 @@ class ChartLayout:
         self.natal_chart: NatalChart = natal_chart
         self.transit_chart: Optional[NatalChart] = transit_chart
         if transit_chart is not None and transit_vs_natal_aspects is None:
-            engine = AstroEngine()
+            engine = AstroEngine(
+                orb_config=natal_chart.orb_config,
+                ephe_path=natal_chart.ephe_path,
+                house_system=natal_chart.house_system,
+            )
             self.transit_vs_natal_aspects: List[Aspect] = engine.get_aspects(
                 transit_chart.bodies_dict, natal_chart.bodies_dict
             )

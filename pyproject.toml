@@ -49,7 +49,7 @@ dev = [
 include = ["nataly*"]
 
 [tool.setuptools.package-data]
-nataly = ["py.typed", "ephe/*.se1"]
+nataly = ["py.typed", "ephe/*.se1", "ephe/NOTICE"]
 
 [tool.black]
 line-length = 100

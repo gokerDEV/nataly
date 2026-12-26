@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.0] - 2026-12-15
 
 ### Changed (Breaking / Legal)
-- **License Transition to GNU AGPL-3.0-or-later**: Updated project license from MIT to **GNU Affero General Public License v3.0 or later** for full compliance with Swiss Ephemeris (Astrodienst AG) and `pyswisseph`.
+- **License Transition to GNU AGPL-3.0-or-later**: Updated project license from MIT to **GNU Affero General Public License v3.0 or later** for full compliance with Swiss Ephemeris and `pyswisseph` open-source licensing terms.
 - **Python Version Support**: Dropped EOL Python 3.7–3.9 support; minimum required version is now **Python 3.10** (tested on 3.10–3.13).
 - **Removed Unused Template Boilerplate**: Removed non-astrological template module `nataly.core` (`NatalyCore`, `example_function`, `process_data`, `create_core`) and generic file helpers from `nataly.utils`.
 - **Bundled Ephemeris Packaging**: Moved Swiss Ephemeris `.se1` data files into `nataly/ephe/` so they ship inside wheels and sdists and work out of the box without requiring a manual `ephe_path`.
@@ -22,8 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Exact House Cusp & Angle Declinations**: Replaced the small-angle approximation (`obliquity * sin(longitude)`) with the exact spherical trigonometry formula $\delta = \arcsin(\sin\varepsilon \cdot \sin\lambda)$ using Swiss Ephemeris true obliquity (`swe.ECL_NUT`), and computed declinations for chart angles (`AC`, `MC`, `IC`, `DC`).
-- **Astronomical Applying/Separating (`is_applying`) Calculation**: Replaced sign-based `orb_diff < 0` heuristic with true angular-velocity kinematics using `swe.houses_ex2` instantaneous `AC`/`MC` speeds (`53/53` match with Astrodienst `a`/`s` aspect tables).
-- **14-Body Element/Modality Distribution Matrix**: Updated distributions and `element_modality_matrix` to include the 14 standard astrological points (`10 planets + Chiron + True Node + AC + MC`) matching Astrodienst charts.
+- **Astronomical Applying/Separating (`is_applying`) Calculation**: Replaced sign-based `orb_diff < 0` heuristic with true angular-velocity kinematics using `swe.houses_ex2` instantaneous `AC`/`MC` speeds (`53/53` match against reference ephemeris aspect tables).
+- **14-Body Element/Modality Distribution Matrix**: Updated distributions and `element_modality_matrix` to include the 14 standard astrological points (`10 planets + Chiron + True Node + AC + MC`).
 - **Transit-to-Natal Aspect Symmetry Bug**: Fixed `AstroEngine.get_aspects(bodies1, bodies2)` skipping same-named bodies (e.g., Transit Sun vs. Natal Sun) and asymmetric cross-pairs when comparing two distinct charts.
 - **`OrbConfig` Compatibility**: Fixed `OrbConfig.from_dict()` and `AstroEngine` integration so passing an `OrbConfig` instance no longer raises `AttributeError`.
 - **Package Exports (`__all__`)**: Defined and exported all constants listed in `nataly.__all__` (`PLANET_SYMBOLS`, `PLANET_NAMES`, `AXES_NAMES`, `MAJOR_ASPECTS`, `LUMINARIES`, `MAJOR_PLANETS`, `ASTEROIDS`, `LUNAR_NODES`, `LILITH_BODIES`, `ANGLES`, `PLANETS`, `ALL_BODIES`).
