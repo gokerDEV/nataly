@@ -47,6 +47,44 @@ cp nataly/ephe/NOTICE "$bundle/licenses/Swiss-Ephemeris-NOTICE.txt"
 cp docs/LICENSING.md "$bundle/LICENSING.md"
 cp README.md "$bundle/README.md"
 python scripts/collect-source-notices.py "$sources" "$bundle/licenses"
+# Capture notices for the extra shared libraries actually copied by Nuitka.
+# System libraries that remain outside the distribution are not copied here.
+native_notices="$bundle/licenses/native"
+mkdir -p "$native_notices"
+if [[ "$os" == linux ]]; then
+    for pair in 'libcrypto.so.3:libssl3' 'libssl.so.3:libssl3' \
+        'libbz2.so.1.0:libbz2-1.0' 'liblzma.so.5:liblzma5' \
+        'libsqlite3.so.0:libsqlite3-0'; do
+        library="${pair%%:*}"
+        package="${pair#*:}"
+        if [[ -f "$bundle/runtime/$library" ]]; then
+            cp -L "/usr/share/doc/$package/copyright" "$native_notices/$package.copyright"
+            dpkg-query -W -f='${binary:Package}\t${Version}\t${source:Package}\t${source:Version}\n' \
+                "$package" >> "$native_notices/UBUNTU-PACKAGES.txt"
+        fi
+    done
+    # Debian copyright files can refer to the common system license texts.
+    cp -RL /usr/share/common-licenses "$native_notices/common-licenses"
+elif [[ "$os" == darwin && -f "$bundle/runtime/libcrypto.3.dylib" ]]; then
+    openssl_version="$(strings "$bundle/runtime/libcrypto.3.dylib" | \
+        sed -nE 's/^OpenSSL ([0-9]+\.[0-9]+\.[0-9]+) .*/\1/p' | sort -u)"
+    [[ "$openssl_version" =~ ^3\.[0-9]+\.[0-9]+$ ]]
+    openssl_source="$sources/openssl-$openssl_version.tar.gz"
+    curl --fail --location --retry 3 \
+        "https://github.com/openssl/openssl/archive/refs/tags/openssl-$openssl_version.tar.gz" \
+        --output "$openssl_source"
+    tar -xOf "$openssl_source" "openssl-openssl-$openssl_version/LICENSE.txt" \
+        > "$native_notices/OpenSSL-$openssl_version-LICENSE.txt"
+    test -s "$native_notices/OpenSSL-$openssl_version-LICENSE.txt"
+fi
+# Stop on a native library that is not covered by the reviewed inventory.
+for library in "$bundle/runtime/"lib*.so* "$bundle/runtime/"lib*.dylib; do
+    [[ -f "$library" ]] || continue
+    case "$(basename "$library")" in
+        libpython3.12.so.1.0|libcrypto.so.3|libssl.so.3|libbz2.so.1.0|liblzma.so.5|libsqlite3.so.0|libcrypto.3.dylib|libssl.3.dylib) ;;
+        *) echo "Unreviewed bundled library: $library" >&2; exit 1 ;;
+    esac
+done
 python -m pip freeze > "$bundle/BUILD-REQUIREMENTS.txt"
 python -VV > "$bundle/PYTHON-BUILD.txt"
 python -m nuitka --version >> "$bundle/PYTHON-BUILD.txt"

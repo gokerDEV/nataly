@@ -13,6 +13,7 @@ outside the scope of the AGPL.
 | Nuitka Standard 4.1.2 | AGPL v3 with its runtime exception for compiled output; the original license and exception from the pinned source distribution accompany binaries. The exception does not override Nataly's or Swiss Ephemeris' license. |
 | CPython 3.12 runtime | PSF license and incorporated third-party notices; retain the exact upstream license, record the Python build and supply its version-matched upstream source. Python is used without intentional source modifications. |
 | Other native runtime dependencies | Inspect the Nuitka compilation report and native library inventory for every target. Add any required corresponding sources, license texts, copyright notices and build instructions before approving the candidate. System Libraries need not be redistributed solely because they are used. |
+| OpenSSL 3, bzip2, liblzma, SQLite | Standalone builds additionally preserve the native Ubuntu package copyright files and source package/version metadata, or the matching OpenSSL upstream license and source archive on macOS. The build stops on an unexpected copied native library. |
 | Timezone boundaries | Separate ODbL database installed by the user from a verified upstream archive; not embedded in binaries. Attribution and transformation code are retained. |
 
 Authoritative references:
