@@ -33,7 +33,7 @@ nataly --version
 
 Extract the entire archive into an installation directory and execute
 `nataly/nataly`. Do not move the executable out of its folder: the runtime and
-data are loaded beside it. Linux packages target glibc 2.35 or newer;
+data are loaded from the bundled runtime/ directory beside the launcher. Linux packages target glibc 2.35 or newer;
 the OS must provide timezone data and CA certificates for optional dataset
 downloads. macOS builds are not notarized; use the PyPI/pipx alternative if
 local security policy rejects them.

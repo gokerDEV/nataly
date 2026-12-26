@@ -19,7 +19,7 @@ curl --fail --location --retry 3 \
     --output "$sources/Python-$python_version.tar.xz"
 
 python -m nuitka --mode=standalone --assume-yes-for-downloads \
-    --output-dir=build/nuitka --output-filename=nataly \
+    --output-dir=build/nuitka --output-filename=nataly-cli \
     --include-data-dir=nataly/ephe=nataly/ephe \
     --report=build/nuitka/compilation-report.xml \
     scripts/nataly_entry.py
@@ -27,9 +27,20 @@ python -m nuitka --mode=standalone --assume-yes-for-downloads \
 bundle="build/cli-dist/nataly"
 mkdir -p build/cli-dist
 rm -rf "$bundle"
-# Nuitka names the directory after the entry script, not the output executable.
-mv build/nuitka/nataly_entry.dist "$bundle"
-test -x "$bundle/nataly"
+# Keep the internal binary and its nataly/ephe directory separate from the
+# public command. The wrapper is also used by Homebrew and Debian.
+dist_dirs=(build/nuitka/*.dist)
+[[ ${#dist_dirs[@]} -eq 1 && -d "${dist_dirs[0]}" ]]
+mkdir -p "$bundle"
+mv "${dist_dirs[0]}" "$bundle/runtime"
+test -x "$bundle/runtime/nataly-cli"
+cat > "$bundle/nataly" <<'EOF'
+#!/bin/sh
+set -eu
+bundle_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+exec "$bundle_dir/runtime/nataly-cli" "$@"
+EOF
+chmod 755 "$bundle/nataly"
 mkdir -p "$bundle/licenses"
 cp LICENSE "$bundle/licenses/Nataly-AGPL-3.0.txt"
 cp nataly/ephe/NOTICE "$bundle/licenses/Swiss-Ephemeris-NOTICE.txt"
@@ -45,10 +56,10 @@ cp build/nuitka/compilation-report.xml "$bundle/COMPILATION-REPORT.xml"
     echo "Bundled files and dynamic library references:"
     find "$bundle" -type f -print | sort
     if [[ "$os" == linux ]]; then
-        find "$bundle" -type f \( -name '*.so*' -o -name nataly \) -print0 |
+        find "$bundle" -type f \( -name '*.so*' -o -name nataly-cli \) -print0 |
             while IFS= read -r -d '' f; do echo "=== $f"; ldd "$f" || true; done
     else
-        find "$bundle" -type f \( -name '*.so' -o -name '*.dylib' -o -name nataly \) -print0 |
+        find "$bundle" -type f \( -name '*.so' -o -name '*.dylib' -o -name nataly-cli \) -print0 |
             while IFS= read -r -d '' f; do echo "=== $f"; otool -L "$f" || true; done
     fi
 } > "$bundle/NATIVE-LIBRARIES.txt"
@@ -68,9 +79,9 @@ tar -czf "release/$name-sources.tar.gz" -C "$sources" .
 # Test from outside the source tree and on the bundled runtime.
 executable="$(pwd)/$bundle/nataly"
 (cd /tmp && "$executable" --version)
-"$bundle/nataly" chart --datetime 1990-02-27T07:15Z --lat 38.42 --lon 27.15 \
+(cd /tmp && "$executable" chart --datetime 1990-02-27T07:15Z --lat 38.42 --lon 27.15) \
     | python -c 'import json,sys; x=json.load(sys.stdin); assert len(x["data"]["bodies"]) == 23; assert not x["data"]["missing_bodies"]'
-"$bundle/nataly" timezone --datetime 1990-02-27T09:15 --timezone Europe/Istanbul \
+(cd /tmp && "$executable" timezone --datetime 1990-02-27T09:15 --timezone Europe/Istanbul) \
     | python -c 'import json,sys; assert json.load(sys.stdin)["data"]["offset_seconds"] == 7200'
 tar -czf "release/$name.tar.gz" -C build/cli-dist nataly
 if [[ "$os" == linux ]] && command -v dpkg-deb >/dev/null; then
